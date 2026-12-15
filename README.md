@@ -54,6 +54,12 @@ python -m pytest -q                                   # offline tests
 
 `.env.example` lists the two optional settings (an RPC URL and a signing seed). No API key is needed.
 
+## Screenshots
+
+| the long-tail study | the guard | signature verified in the browser |
+|---|---|---|
+| ![study](docs/screenshots/study.png) | ![guard](docs/screenshots/guard.png) | ![verify](docs/screenshots/verify.png) |
+
 ## Limits, stated plainly
 
 - Minute candles exist only for minutes with trades; a side without a candle close enough is not priced.
