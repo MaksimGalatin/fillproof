@@ -45,6 +45,10 @@ The self-check matters: in the first run without it, trades whose owner or pool 
 - the guard decodes `VersionedTransaction` / `MessageV0` with `solders`: size limit, canonical encoding, duplicate keys, address lookup tables, System, SPL Token, Token-2022, ComputeBudget and Memo instructions;
 - two-phase payment intents (RESERVED → CONFIRMED / EXPIRED) and an hourly spending limit in SQLite, so a payee swap, an overpay, a second asset slipped into the same transaction (tokens leaving during a SOL payment), the wrong mint, a System Assign wallet drain or a replayed transaction is refused.
 
+## Try it in the browser
+
+[maksimgalatin.github.io/fillproof](https://maksimgalatin.github.io/fillproof/) has a cost calculator built on the study, seven sample transactions with the guard's recorded answers ([`data/guard_examples.json`](data/guard_examples.json), exact bytes included, checked by a test), and a signature check that runs in the page.
+
 ## Run it (about a minute)
 
 ```bash
@@ -55,16 +59,10 @@ fillproof audit <your wallet> --seal me.public.json   # a report only you can op
 fillproof open sealed.json me.json
 fillproof guard <base64 tx> --intent intent.json      # ALLOW / HOLD / BLOCK with reasons
 fillproof verify data/study.json                      # Ed25519 + ML-DSA-87 must both verify
-python -m pytest -q                                   # offline tests
+python -m pytest -q                                   # 12 offline tests
 ```
 
 `.env.example` lists the two optional settings (an RPC URL and a signing seed). No API key is needed.
-
-## Screenshots
-
-| the long-tail study | the guard | signature verified in the browser |
-|---|---|---|
-| ![study](docs/screenshots/study.png) | ![guard](docs/screenshots/guard.png) | ![verify](docs/screenshots/verify.png) |
 
 ## Limits, stated plainly
 
@@ -77,3 +75,7 @@ python -m pytest -q                                   # offline tests
 Everything in this repository was written from 14 Dec 2026 for the CoinGecko × Superteam "Long Tail" hackathon. Built by Maksim Galatin (CODE Eternal LLC).
 
 Data provided by [CoinGecko](https://www.coingecko.com) · On-chain data provided by [GeckoTerminal](https://www.geckoterminal.com)
+
+## License
+
+MIT. Data provided by CoinGecko.

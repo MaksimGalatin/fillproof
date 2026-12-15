@@ -1,0 +1,80 @@
+{
+ "intent": {
+  "state": "RESERVED",
+  "payee": "9hSR6S7WPtxmTojgo6GG3k4yDPecgJY292j7xrsUGWBu",
+  "mint": "SOL",
+  "amount": 0.5
+ },
+ "examples": [
+  {
+   "title": "Honest payment",
+   "what": "0.5 SOL goes to the shop, exactly as agreed.",
+   "tx_base64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEDiojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1yBOXcOqH0XX1ajVGbDTH7My42KkbTuN6Jd9g9bj8mzlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgIAAQwCAAAAAGXNHQAAAAA=",
+   "verdict": "ALLOW",
+   "reasons": [
+    "format, instructions, fees, memo and intent all check out"
+   ],
+   "size_bytes": 215
+  },
+  {
+   "title": "Swapped payee",
+   "what": "The amount is right, but the money goes to someone else.",
+   "tx_base64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEDiojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1ztSSjGKNHCxurpAziQWZVhKVknOlxj+TY2wUYUrIc30QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgIAAQwCAAAAAGXNHQAAAAA=",
+   "verdict": "BLOCK",
+   "reasons": [
+    "payee swap: the transaction pays GyGKxM…, the intent says 9hSR6S…"
+   ],
+   "size_bytes": 215
+  },
+  {
+   "title": "Overpayment",
+   "what": "The shop is right, but the transaction takes 0.9 SOL instead of 0.5.",
+   "tx_base64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEDiojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1yBOXcOqH0XX1ajVGbDTH7My42KkbTuN6Jd9g9bj8mzlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgIAAQwCAAAAAOmkNQAAAAA=",
+   "verdict": "BLOCK",
+   "reasons": [
+    "pays 0.9, more than the intent's 0.5"
+   ],
+   "size_bytes": 215
+  },
+  {
+   "title": "Hidden approval",
+   "what": "The payment is honest, but a second instruction lets a stranger spend your tokens.",
+   "tx_base64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAMGiojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1yBOXcOqH0XX1ajVGbDTH7My42KkbTuN6Jd9g9bj8mzlMqTrBcFGHBx1nuDx/8O/oEI6OxFMFdddyaHkzPb2r58AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8Aqe1JKMYo0cLG6ukDOJBZlWEpWSc6XGP5NjbBRhSshzfRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAwIAAQwCAAAAAGXNHQAAAAAEAwIFAAkEAABkp7O24A0=",
+   "verdict": "BLOCK",
+   "reasons": [
+    "token instruction Approve: gives control of tokens or accounts to someone else"
+   ],
+   "size_bytes": 326
+  },
+  {
+   "title": "Wallet takeover",
+   "what": "The payment is honest, but the wallet itself is handed to another program.",
+   "tx_base64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEDiojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1yBOXcOqH0XX1ajVGbDTH7My42KkbTuN6Jd9g9bj8mzlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgIAAQwCAAAAAGXNHQAAAAACAQAkAQAAAO1JKMYo0cLG6ukDOJBZlWEpWSc6XGP5NjbBRhSshzfR",
+   "verdict": "BLOCK",
+   "reasons": [
+    "System Assign: hands ownership of account AKnL4N… to another program (a full-wallet drain)"
+   ],
+   "size_bytes": 255
+  },
+  {
+   "title": "Burned in fees",
+   "what": "The payment is honest, but the priority fee is far above your limit.",
+   "tx_base64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAIEiojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1yBOXcOqH0XX1ajVGbDTH7My42KkbTuN6Jd9g9bj8mzlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAUCwFwVAAMACQOA8PoCAAAAAAICAAEMAgAAAABlzR0AAAAA",
+   "verdict": "BLOCK",
+   "reasons": [
+    "priority fee 0.0700 SOL is above the limit 0.005 SOL: fee griefing"
+   ],
+   "size_bytes": 267
+  },
+  {
+   "title": "Seed phrase in a memo",
+   "what": "The payment is honest, but the note would publish twelve wallet words forever.",
+   "tx_base64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAIEiojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1yBOXcOqH0XX1ajVGbDTH7My42KkbTuN6Jd9g9bj8mzlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUpTUPhdyILWFKVWcniKKW3fHqur0KYGeIhJMvTu9qAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgABDAIAAAAAZc0dAAAAAAMBAFRhYmFuZG9uIGFiaWxpdHkgYWJsZSBhYm91dCBhYm92ZSBhYnNlbnQgYWJzb3JiIGFic3RyYWN0IGFic3VyZCBhYnVzZSBhY2Nlc3MgYWNjaWRlbnQ=",
+   "verdict": "BLOCK",
+   "reasons": [
+    "memo contains 12 BIP-39 words in a row: a seed phrase: it would be public forever"
+   ],
+   "size_bytes": 335
+  }
+ ]
+}
