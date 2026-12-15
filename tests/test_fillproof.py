@@ -11,7 +11,7 @@ from solders.keypair import Keypair
 from solders.message import Message, MessageV0
 from solders.pubkey import Pubkey
 from solders.signature import Signature
-from solders.system_program import TransferParams, transfer
+from solders.system_program import AssignParams, TransferParams, assign, transfer
 from solders.transaction import VersionedTransaction
 
 from fillproof import proof as P
@@ -116,3 +116,40 @@ def test_traded_pool_found_among_transaction_accounts(monkeypatch):
     f = {"sold_mint": SOL, "got_mint": BONK, "accounts": [OWNER, "TRADEDPOOL", "X"]}
     assert M.traded_pool(f) == "TRADEDPOOL"
     assert M.traded_pool({**f, "accounts": [OWNER]}) is None
+
+
+def test_guard_other_asset_assign_and_wrong_mint():
+    payer, payee, thief, mint, usdc = (Keypair().pubkey() for _ in range(5))
+    sol_intent = {"state": "RESERVED", "payee": str(payee), "mint": "SOL", "amount": 1.0}
+    # оплата SOL по счёту, а в той же транзакции токены уходят вору: раньше не ловилось
+    pay = transfer(TransferParams(from_pubkey=payer, to_pubkey=payee, lamports=1_000_000_000))
+    steal = Instruction(Pubkey.from_string(TOKEN), bytes([3]) + (10**9).to_bytes(8, "little"),
+                        [AccountMeta(mint, False, True), AccountMeta(thief, False, True), AccountMeta(payer, True, False)])
+    r = inspect(_tx([pay, steal], payer), sol_intent)
+    assert r["verdict"] == "BLOCK" and any("also moves tokens" in x for x in r["reasons"])
+    # только токены вору, ни одного лампорта продавцу
+    r = inspect(_tx([steal], payer), sol_intent)
+    assert r["verdict"] == "BLOCK" and any("does not pay this intent" in x for x in r["reasons"])
+    # смена владельца кошелька
+    r = inspect(_tx([assign(AssignParams(pubkey=payer, owner=thief))], payer))
+    assert r["verdict"] == "BLOCK" and any("Assign" in x for x in r["reasons"])
+    # TransferChecked другого минта при токенном счёте
+    tc = Instruction(Pubkey.from_string(TOKEN), bytes([12]) + (5_000_000).to_bytes(8, "little") + bytes([6]),
+                     [AccountMeta(mint, False, True), AccountMeta(usdc, False, False), AccountMeta(payee, False, True), AccountMeta(payer, True, False)])
+    tok_intent = {"state": "RESERVED", "payee": str(payee), "mint": str(Keypair().pubkey()), "amount": 5.0}
+    r = inspect(_tx([tc], payer), tok_intent)
+    assert any("wrong token" in x for x in r["reasons"])
+    assert inspect(_tx([tc], payer), {**tok_intent, "mint": str(usdc)})["verdict"] == "ALLOW"
+    # пустая транзакция против счёта — пауза, а не «можно»
+    memo = Instruction(Pubkey.from_string(sorted(MEMO)[0]), b"hello", [AccountMeta(payer, True, False)])
+    assert inspect(_tx([memo], payer), sol_intent)["verdict"] == "HOLD"
+
+
+def test_guard_durable_nonce_and_lookup_free_canonical():
+    payer, nonce, auth = Keypair().pubkey(), Keypair().pubkey(), Keypair().pubkey()
+    adv = Instruction(Pubkey.from_string("11111111111111111111111111111111"), (4).to_bytes(4, "little"),
+                      [AccountMeta(nonce, False, True), AccountMeta(Pubkey.from_string("SysvarRecentB1ockHashes11111111111111111111"), False, False), AccountMeta(auth, True, False)])
+    r = inspect(_tx([adv], payer))
+    assert r["verdict"] == "HOLD" and any("durable nonce" in x for x in r["reasons"])
+    ok = inspect(_tx([transfer(TransferParams(from_pubkey=payer, to_pubkey=auth, lamports=1))], payer))
+    assert ok["verdict"] == "ALLOW" and ok["lookup_tables"] == 0 and ok["size_bytes"] <= 1232

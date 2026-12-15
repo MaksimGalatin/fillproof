@@ -23,10 +23,10 @@ without this check, mis-identified owners and pools produce a false "30–48% co
 <h2>Guard before you sign</h2>
 <p><code>fillproof guard &lt;tx&gt; --intent intent.json</code> parses the transaction byte by byte and compares it with what you meant to do:</p>
 <ul><li><b>format</b>: at most 1,232 bytes, canonical encoding, no duplicate accounts; address lookup tables flagged;</li>
-<li><b>never-sign operations</b>: Approve, SetAuthority, CloseAccount, Burn, MintTo, Freeze — unless your policy allows them;</li>
+<li><b>never-sign operations</b>: Approve, SetAuthority, CloseAccount, Burn, MintTo, Freeze — unless your policy allows them; System Assign, which hands a whole wallet to another program;</li>
 <li><b>durable nonce</b>: a transaction that never expires can be held and sent later;</li>
 <li><b>fee griefing</b>: a priority fee above your limit;</li>
-<li><b>payee swap and overpay</b>: every transfer against a live RESERVED intent; RESERVED → CONFIRMED once, EXPIRED after its time; an hourly spending limit;</li>
+<li><b>payee swap, overpay and a second asset</b>: every transfer against a live RESERVED intent — tokens slipped into a SOL payment, the wrong mint, or a transaction that does not pay the intent at all; RESERVED → CONFIRMED once, EXPIRED after its time; an hourly spending limit;</li>
 <li><b>memo leaks</b>: a seed phrase (12+ BIP-39 words) or a private key written into a memo, public forever.</li></ul>
 <h2>Run it</h2>
 <pre><code>pip install git+https://github.com/MaksimGalatin/fillproof

@@ -8,7 +8,9 @@
 - ComputeBudget: плата за приоритет выше предела — блок (выжигание комиссией);
 - опасные операции токенов: Approve/ApproveChecked, SetAuthority, CloseAccount, Burn, MintTo, Freeze — блок, если политика не разрешила;
 - переводы SOL и токенов: получатель и сумма против RESERVED-намерения — подмена получателя или лишняя сумма — блок;
-- memo: сид-фраза BIP-39 или ключ в тексте memo — блок (утечка секрета навсегда в цепь)."""
+- memo: сид-фраза BIP-39 или ключ в тексте memo — блок (утечка секрета навсегда в цепь);
+- System Assign / AssignWithSeed: смена владельца счёта на чужую программу — блок (так уводят весь кошелёк);
+- при намерении: перевод другого вида (токены вместо SOL и наоборот) — блок, транзакция без оплаты намерения — пауза."""
 from __future__ import annotations
 
 import base64
@@ -83,6 +85,10 @@ def inspect(tx_b64: str, intent: dict[str, Any] | None = None, policy: dict[str,
             op = struct.unpack_from("<I", data)[0]
             if op == 2 and len(data) >= 12:
                 transfers.append({"kind": "SOL", "from": acc[0], "to": acc[1], "amount": struct.unpack_from("<Q", data, 4)[0] / 1e9})
+            elif op == 11 and len(data) >= 12:   # TransferWithSeed: lamports, затем seed и owner
+                transfers.append({"kind": "SOL", "from": acc[0], "to": acc[2] if len(acc) > 2 else "?", "amount": struct.unpack_from("<Q", data, 4)[0] / 1e9})
+            elif op in (1, 10):
+                bad(f"System {'Assign' if op == 1 else 'AssignWithSeed'}: hands ownership of account {acc[0][:6]}… to another program (a full-wallet drain)")
             elif op == 4 and n == 0:
                 wait("durable nonce (AdvanceNonceAccount first): the transaction does not expire and can be sent later")
         elif prog == COMPUTE and data:
@@ -107,7 +113,17 @@ def inspect(tx_b64: str, intent: dict[str, Any] | None = None, policy: dict[str,
         if fee > pol["max_priority_fee_sol"]:
             bad(f"priority fee {fee:.4f} SOL is above the limit {pol['max_priority_fee_sol']} SOL: fee griefing")
     if intent:
-        out = [t for t in transfers if t["kind"] == "SOL"] if intent.get("mint") in (None, "SOL") else [t for t in transfers if t["kind"] == "SPL"]
+        want = "SOL" if intent.get("mint") in (None, "SOL") else "SPL"
+        out = [t for t in transfers if t["kind"] == want]
+        other = [t for t in transfers if t["kind"] != want]
+        if other:
+            bad(f"the intent is a {want} payment, but the transaction also moves {'tokens' if want == 'SOL' else 'SOL'} to {', '.join(sorted({t['to'][:6] + '…' for t in other}))}")
+        if want == "SPL" and intent.get("mint"):
+            wrong = {t.get("mint") for t in out if t.get("mint")} - {intent["mint"]}
+            if wrong:
+                bad(f"wrong token: the transaction moves mint {sorted(wrong)[0][:6]}…, the intent says {intent['mint'][:6]}…")
+        if not out:
+            wait("the transaction does not pay this intent at all")
         payees = {t["to"] for t in out}
         if intent.get("state") != "RESERVED":
             bad(f"intent is {intent.get('state')}: sign only against a live RESERVED intent")

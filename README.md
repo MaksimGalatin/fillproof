@@ -37,7 +37,7 @@ The self-check matters: in the first run without it, trades whose owner or pool 
 
 - `getSignaturesForAddress` + `getTransaction` (jsonParsed, v0) — a wallet's swaps, from the owner's token and SOL balance changes (network fee excluded);
 - the guard decodes `VersionedTransaction` / `MessageV0` with `solders`: size limit, canonical encoding, duplicate keys, address lookup tables, System, SPL Token, Token-2022, ComputeBudget and Memo instructions;
-- two-phase payment intents (RESERVED → CONFIRMED / EXPIRED) and an hourly spending limit in SQLite, so a payee swap, an overpay or a replayed transaction is refused.
+- two-phase payment intents (RESERVED → CONFIRMED / EXPIRED) and an hourly spending limit in SQLite, so a payee swap, an overpay, a second asset slipped into the same transaction (tokens leaving during a SOL payment), the wrong mint, a System Assign wallet drain or a replayed transaction is refused.
 
 ## Run it (about a minute)
 
