@@ -1,0 +1,509 @@
+{
+ "kind": "long_tail_execution_study",
+ "taken_at": "2026-12-15T01:36:41Z",
+ "pools": 20,
+ "trades_priced": 66,
+ "median_cost_bps": 331.3,
+ "p90_cost_bps": 3948.9,
+ "total_volume_usd": 2169.5,
+ "total_hidden_cost_usd": 104.9,
+ "by_pool_liquidity": {
+  "< $10,000": {
+   "trades": 42,
+   "median_bps": 339.5
+  },
+  "< $100": {
+   "trades": 4,
+   "median_bps": 3433.3
+  },
+  "< $100,000": {
+   "trades": 20,
+   "median_bps": 196.2
+  }
+ },
+ "by_trade_size": {
+  "< $1,000": {
+   "trades": 5,
+   "median_bps": 476.9
+  },
+  "< $100": {
+   "trades": 61,
+   "median_bps": 253.3
+  }
+ },
+ "method": "each trade: USD sold vs USD received at the typical price (O+H+L+C)/4 of the same minute in the pool where the trade happened; trades whose owner balance change disagrees with GeckoTerminal's trade record by more than 5% are skipped; network fee excluded; |cost| ≥ 50% dropped as unpriceable",
+ "rows": [
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": 263.2,
+   "usd_in": 14.419162,
+   "hidden_cost_usd": 0.379465
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -332.1,
+   "usd_in": 97.09788,
+   "hidden_cost_usd": -3.224404
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -477.4,
+   "usd_in": 26.907538,
+   "hidden_cost_usd": -1.284631
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": 491.0,
+   "usd_in": 11.68748,
+   "hidden_cost_usd": 0.573823
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 163.3,
+   "usd_in": 9.917361,
+   "hidden_cost_usd": 0.161946
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -382.1,
+   "usd_in": 56.337064,
+   "hidden_cost_usd": -2.152689
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": 428.4,
+   "usd_in": 14.503262,
+   "hidden_cost_usd": 0.621253
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": 331.3,
+   "usd_in": 58.472906,
+   "hidden_cost_usd": 1.937204
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -345.5,
+   "usd_in": 59.941467,
+   "hidden_cost_usd": -2.071046
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": 345.2,
+   "usd_in": 55.120257,
+   "hidden_cost_usd": 1.902483
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": 196.2,
+   "usd_in": 55.140669,
+   "hidden_cost_usd": 1.082061
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 232.4,
+   "usd_in": 15.742933,
+   "hidden_cost_usd": 0.36582
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 239.2,
+   "usd_in": 16.388901,
+   "hidden_cost_usd": 0.392058
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 4556.7,
+   "usd_in": 20.111086,
+   "hidden_cost_usd": 9.164003
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 4510.1,
+   "usd_in": 2.627477,
+   "hidden_cost_usd": 1.185018
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 1714.6,
+   "usd_in": 6.477732,
+   "hidden_cost_usd": 1.110641
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 3948.9,
+   "usd_in": 3.039768,
+   "hidden_cost_usd": 1.200381
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 3743.1,
+   "usd_in": 1.282149,
+   "hidden_cost_usd": 0.479916
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": -1546.4,
+   "usd_in": 0.075325,
+   "hidden_cost_usd": -0.011648
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 4057.7,
+   "usd_in": 0.175212,
+   "hidden_cost_usd": 0.071096
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 3748.2,
+   "usd_in": 9.036942,
+   "hidden_cost_usd": 3.387234
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 4042.7,
+   "usd_in": 11.334933,
+   "hidden_cost_usd": 4.582368
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 3946.6,
+   "usd_in": 24.364932,
+   "hidden_cost_usd": 9.615828
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": -131.5,
+   "usd_in": 1.497676,
+   "hidden_cost_usd": -0.019689
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 4795.1,
+   "usd_in": 1.53905,
+   "hidden_cost_usd": 0.737991
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 4261.1,
+   "usd_in": 1.008826,
+   "hidden_cost_usd": 0.429871
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -616.3,
+   "usd_in": 17.14129,
+   "hidden_cost_usd": -1.056358
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -659.4,
+   "usd_in": 11.077205,
+   "hidden_cost_usd": -0.730421
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $1,000",
+   "cost_bps": 549.7,
+   "usd_in": 110.148212,
+   "hidden_cost_usd": 6.054699
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -458.5,
+   "usd_in": 64.767352,
+   "hidden_cost_usd": -2.969642
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -540.3,
+   "usd_in": 30.097079,
+   "hidden_cost_usd": -1.626177
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $1,000",
+   "cost_bps": 426.9,
+   "usd_in": 141.641014,
+   "hidden_cost_usd": 6.046085
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": 511.4,
+   "usd_in": 55.679751,
+   "hidden_cost_usd": 2.847625
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": -445.9,
+   "usd_in": 32.944827,
+   "hidden_cost_usd": -1.468979
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $1,000",
+   "cost_bps": -350.3,
+   "usd_in": 113.795339,
+   "hidden_cost_usd": -3.986286
+  },
+  {
+   "pool_liquidity_bucket": "< $100,000",
+   "size_bucket": "< $100",
+   "cost_bps": 470.7,
+   "usd_in": 71.568853,
+   "hidden_cost_usd": 3.368495
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 1192.3,
+   "usd_in": 1.680577,
+   "hidden_cost_usd": 0.200371
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 160.5,
+   "usd_in": 9.911257,
+   "hidden_cost_usd": 0.159093
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": -204.3,
+   "usd_in": 1.124715,
+   "hidden_cost_usd": -0.022977
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 339.5,
+   "usd_in": 74.265979,
+   "hidden_cost_usd": 2.521698
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": -1802.0,
+   "usd_in": 2.776024,
+   "hidden_cost_usd": -0.50025
+  },
+  {
+   "pool_liquidity_bucket": "< $100",
+   "size_bucket": "< $100",
+   "cost_bps": 3433.5,
+   "usd_in": 0.398016,
+   "hidden_cost_usd": 0.136659
+  },
+  {
+   "pool_liquidity_bucket": "< $100",
+   "size_bucket": "< $100",
+   "cost_bps": 3433.3,
+   "usd_in": 0.176095,
+   "hidden_cost_usd": 0.060459
+  },
+  {
+   "pool_liquidity_bucket": "< $100",
+   "size_bucket": "< $100",
+   "cost_bps": 3340.9,
+   "usd_in": 0.372593,
+   "hidden_cost_usd": 0.124479
+  },
+  {
+   "pool_liquidity_bucket": "< $100",
+   "size_bucket": "< $1,000",
+   "cost_bps": 3400.9,
+   "usd_in": 104.018507,
+   "hidden_cost_usd": 35.375762
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 214.4,
+   "usd_in": 27.508016,
+   "hidden_cost_usd": 0.589908
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": -1642.9,
+   "usd_in": 27.714024,
+   "hidden_cost_usd": -4.553078
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 1019.4,
+   "usd_in": 30.025434,
+   "hidden_cost_usd": 3.060723
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": -835.0,
+   "usd_in": 27.711505,
+   "hidden_cost_usd": -2.313929
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 344.7,
+   "usd_in": 3.672746,
+   "hidden_cost_usd": 0.126594
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 141.3,
+   "usd_in": 9.53403,
+   "hidden_cost_usd": 0.134758
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": -43.0,
+   "usd_in": 9.623427,
+   "hidden_cost_usd": -0.041353
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 103.9,
+   "usd_in": 0.436528,
+   "hidden_cost_usd": 0.004534
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 127.7,
+   "usd_in": 0.940614,
+   "hidden_cost_usd": 0.012014
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 144.4,
+   "usd_in": 1.885498,
+   "hidden_cost_usd": 0.027218
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 2991.4,
+   "usd_in": 6.46003,
+   "hidden_cost_usd": 1.93243
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 2748.3,
+   "usd_in": 2.163008,
+   "hidden_cost_usd": 0.594454
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 2676.5,
+   "usd_in": 5.086099,
+   "hidden_cost_usd": 1.361297
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $1,000",
+   "cost_bps": 476.9,
+   "usd_in": 587.763586,
+   "hidden_cost_usd": 28.032269
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 136.5,
+   "usd_in": 2.989584,
+   "hidden_cost_usd": 0.040795
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 127.7,
+   "usd_in": 0.93595,
+   "hidden_cost_usd": 0.011953
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 253.3,
+   "usd_in": 3.046576,
+   "hidden_cost_usd": 0.077161
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 128.1,
+   "usd_in": 0.16036,
+   "hidden_cost_usd": 0.002055
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 116.1,
+   "usd_in": 1.876212,
+   "hidden_cost_usd": 0.021786
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 2999.2,
+   "usd_in": 1.270676,
+   "hidden_cost_usd": 0.381103
+  },
+  {
+   "pool_liquidity_bucket": "< $10,000",
+   "size_bucket": "< $100",
+   "cost_bps": 2900.0,
+   "usd_in": 0.864487,
+   "hidden_cost_usd": 0.250704
+  }
+ ],
+ "data_attribution": "Data provided by CoinGecko (https://www.coingecko.com) · On-chain data provided by GeckoTerminal (https://www.geckoterminal.com)",
+ "receipt": {
+  "sha256": "8b2eaa7e47ef7c45ad71670243e70e8fa532d1220bb85db609b637fe4e183328",
+  "scheme": "ed25519+ML-DSA-87",
+  "ed25519_public": "a9b82d4ab56a4d093b039fc073343f51a78be5422ca51866517e22bd24604942",
+  "ed25519_signature": "d5f044ca517e4b877266379a6639905ba0b83b6842b85bcc30fc6fc23a311b0974565c6adf19cc27197b9bbb8106e9f3f508a6236d79472a529157736aeca100",
+  "pq_alg": "ML-DSA-87",
+  "pq_public_b64": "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",
+  "pq_signature_b64": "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"
+ }
+}
