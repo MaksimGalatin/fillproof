@@ -26,6 +26,12 @@ The numbers must be right and the risk visible, so every report is **signed** (E
 The self-check matters: in the first run without it, trades whose owner or pool we had mis-identified produced a false "30–48 % cost" cluster. Every trade is now kept only if its execution price lies inside the candle of its own minute (±3 %). File: [`data/study.json`](data/study.json), signed Ed25519 + ML-DSA-87; `fillproof verify data/study.json`.
 <!-- STUDY:END -->
 
+## Screenshots
+
+![the study: hidden cost of 31 trades](docs/screenshots/1_study.png)
+![the pre-sign guard](docs/screenshots/2_guard.png)
+![signature verified in the browser](docs/screenshots/3_verify_in_browser.png)
+
 ## How Coingecko API is used
 
 - **GeckoTerminal (CoinGecko on-chain) `GET /networks/solana/tokens/{mint}/pools`** — the token's top pool, the reference market;
