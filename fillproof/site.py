@@ -6,6 +6,8 @@ import html
 import json
 from pathlib import Path
 
+from .net import decode_json_strict
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/MaksimGalatin/fillproof"
 e = html.escape
@@ -22,14 +24,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #7cc4
 
 
 def build(out: Path = ROOT / "docs") -> Path:
-    s = json.loads((ROOT / "data" / "study.json").read_text(encoding="utf-8"))
+    s = decode_json_strict((ROOT / "data" / "study.json").read_text(encoding="utf-8"))
     out.mkdir(exist_ok=True)
     (out / "data").mkdir(exist_ok=True)
     (out / "data" / "study.json").write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")
     body = {k: v for k, v in s.items() if k != "receipt"}
     (out / "data" / "study.canonical.json").write_bytes(json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str).encode())
     (out / "data" / "study.sig.json").write_text(json.dumps(s["receipt"]), encoding="utf-8")
-    examples = json.loads((ROOT / "data" / "guard_examples.json").read_text(encoding="utf-8"))["examples"]
+    examples = decode_json_strict((ROOT / "data" / "guard_examples.json").read_text(encoding="utf-8"))["examples"]
     (out / "data" / "guard_examples.json").write_text((ROOT / "data" / "guard_examples.json").read_text(encoding="utf-8"), encoding="utf-8")
     rows = lambda g: "".join(f"<tr><td>{e(k)}</td><td>{v['trades']}</td><td>{v['median_bps']:g} bps</td></tr>" for k, v in g.items())
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

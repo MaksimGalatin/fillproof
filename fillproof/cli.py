@@ -29,14 +29,16 @@ def main(argv=None) -> int:
         from .audit import audit_wallet
         r = audit_wallet(x.wallet, x.limit)
         if x.seal:
+            from .net import decode_json_strict
             from .pqseal import seal
-            print(json.dumps(seal(r, json.loads(Path(x.seal).read_text(encoding="utf-8")), b"fillproof-report"), indent=1))
+            print(json.dumps(seal(r, decode_json_strict(Path(x.seal).read_text(encoding="utf-8")), b"fillproof-report"), indent=1))
         else:
             print(json.dumps(r, ensure_ascii=False, indent=1))
         return 0
     if x.cmd == "guard":
         from .guard import inspect
-        r = inspect(x.tx, json.loads(Path(x.intent).read_text(encoding="utf-8")) if x.intent else None)
+        from .net import decode_json_strict
+        r = inspect(x.tx, decode_json_strict(Path(x.intent).read_text(encoding="utf-8")) if x.intent else None)
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return {"ALLOW": 0, "HOLD": 1}.get(r["verdict"], 2)
     if x.cmd == "keygen":
@@ -46,17 +48,20 @@ def main(argv=None) -> int:
         print(f"private keys: {x.out} (keep secret) · public keys: {pub}")
         return 0
     if x.cmd == "open":
+        from .net import decode_json_strict
         from .pqseal import open_sealed
-        print(open_sealed(json.loads(Path(x.sealed).read_text(encoding="utf-8")), json.loads(Path(x.keys).read_text(encoding="utf-8"))).decode())
+        print(open_sealed(decode_json_strict(Path(x.sealed).read_text(encoding="utf-8")), decode_json_strict(Path(x.keys).read_text(encoding="utf-8"))).decode())
         return 0
     if x.cmd == "verify":
         from . import proof as P
-        ok = P.verify(json.loads(Path(x.file).read_text(encoding="utf-8")))
+        from .net import decode_json_strict
+        ok = P.verify(decode_json_strict(Path(x.file).read_text(encoding="utf-8")))
         print("receipt valid" if ok else "receipt INVALID")
         return 0 if ok else 1
     if x.cmd == "study":
+        from .net import decode_json_strict
         from .study import run
-        snap = json.loads(Path(x.snapshot).read_text(encoding="utf-8")) if x.snapshot else None
+        snap = decode_json_strict(Path(x.snapshot).read_text(encoding="utf-8")) if x.snapshot else None
         if snap:
             rows = sorted(snap["new_token_rows"], key=lambda r: -(r.get("volume_24h_usd") or 0))[:x.pools]
             pools = [{"pool": r["pool"], "liquidity_usd": r["reserve_usd"]} for r in rows]

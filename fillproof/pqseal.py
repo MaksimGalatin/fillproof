@@ -64,6 +64,23 @@ def open_sealed(env: dict[str, str], recipient_keys: dict[str, str]) -> bytes:
     return AESGCM(key).decrypt(unb64(env["nonce"]), unb64(env["ct"]), unb64(env.get("aad", "")))
 
 
+def _reject_duplicate_keys(pairs):
+    obj = {}
+    for key, val in pairs:
+        if key in obj:
+            raise ValueError(f"Duplicate JSON key: {key!r}")
+        obj[key] = val
+    return obj
+
+
+def _reject_nonfinite(token):
+    raise ValueError(f"Non-finite JSON constant: {token!r}")
+
+
+def _decode_json_strict(raw: str):
+    return json.loads(raw, object_pairs_hook=_reject_duplicate_keys, parse_constant=_reject_nonfinite)
+
+
 def main(argv=None) -> int:
     """python -m <пакет>.pqseal keygen keys.json | seal file.json recipient.public.json > sealed.json | open sealed.json keys.json"""
     import sys
@@ -76,10 +93,10 @@ def main(argv=None) -> int:
         print(f"private: {a[1]} (keep it secret) · public: {pub}")
         return 0
     if a[:1] == ["seal"] and len(a) == 3:
-        print(json.dumps(seal(Path(a[1]).read_bytes(), json.loads(Path(a[2]).read_text(encoding="utf-8")), Path(a[1]).name.encode()), indent=1))
+        print(json.dumps(seal(Path(a[1]).read_bytes(), _decode_json_strict(Path(a[2]).read_text(encoding="utf-8")), Path(a[1]).name.encode()), indent=1))
         return 0
     if a[:1] == ["open"] and len(a) == 3:
-        sys.stdout.buffer.write(open_sealed(json.loads(Path(a[1]).read_text(encoding="utf-8")), json.loads(Path(a[2]).read_text(encoding="utf-8"))))
+        sys.stdout.buffer.write(open_sealed(_decode_json_strict(Path(a[1]).read_text(encoding="utf-8")), _decode_json_strict(Path(a[2]).read_text(encoding="utf-8"))))
         return 0
     print(main.__doc__)
     return 2
