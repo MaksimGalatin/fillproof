@@ -2,6 +2,7 @@
 """Сеть: Solana RPC и GeckoTerminal (onchain-данные CoinGecko) с терпеливым повтором при 429 и кешем."""
 from __future__ import annotations
 
+import http.client
 import ipaddress
 import json
 import os
@@ -43,16 +44,61 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         raise urllib.error.HTTPError(newurl, code, f"Redirect blocked ({code})", headers, fp)
 
 
-_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
-
 
 def _is_forbidden_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
-    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
-        return _is_forbidden_ip(ip.ipv4_mapped)
+    if isinstance(ip, ipaddress.IPv6Address):
+        inner = ip.ipv4_mapped or ip.sixtofour or (ip.teredo[1] if ip.teredo else None)
+        if inner is not None:
+            return _is_forbidden_ip(inner)
+    if isinstance(ip, ipaddress.IPv4Address) and ip in ipaddress.ip_network("100.64.0.0/10"):
+        return True
     return (
         ip.is_private or ip.is_loopback or ip.is_link_local
         or ip.is_reserved or ip.is_multicast or ip.is_unspecified
     )
+
+
+def _connect_public(address, timeout=None, source_address=None, *_):
+    """Соединяется ровно с тем адресом, который здесь же проверен. Раньше имя спрашивали у DNS дважды — для проверки
+    и для соединения, и второй ответ мог указать во внутреннюю сеть (DNS rebinding)."""
+    host, port = address[0], address[1]
+    found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    if not found:
+        raise OSError(f"no address for {host}")
+    for info in found:
+        ip = ipaddress.ip_address(info[4][0].split("%", 1)[0])
+        if _is_forbidden_ip(ip):
+            raise ValueError(f"unsafe address for {host}: {ip}")
+    last: OSError | None = None
+    for family, kind, proto, _name, target in found:
+        sock = socket.socket(family, kind, proto)
+        try:
+            if isinstance(timeout, (int, float)):
+                sock.settimeout(timeout)
+            if source_address:
+                sock.bind(source_address)
+            sock.connect(target)
+            return sock
+        except OSError as exc:
+            last = exc
+            sock.close()
+    raise last or OSError(f"cannot connect to {host}")
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """HTTPS к проверенному адресу; сертификат по-прежнему сверяется с именем сайта, а не с адресом."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._create_connection = _connect_public
+
+
+class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_PinnedHTTPSConnection, req, context=self._context)
+
+
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect(), _PinnedHTTPSHandler())
 
 
 def _validate_url(url: str) -> None:

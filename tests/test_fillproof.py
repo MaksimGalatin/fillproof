@@ -2,6 +2,9 @@
 """FillProof без сети: сделки, отчёт, подпись, постквантовое шифрование, намерения, побайтовая охрана."""
 import base64
 import json
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from cryptography.exceptions import InvalidTag
@@ -17,10 +20,11 @@ from solders.transaction import VersionedTransaction
 from fillproof import proof as P
 from fillproof.audit import audit_wallet, price_fill
 from fillproof.fills import SOL, as_fill, owner_deltas
-from fillproof.guard import COMPUTE, MEMO, TOKEN, inspect, memo_leak
+from fillproof.guard import ATA, COMPUTE, MEMO, TOKEN, inspect, memo_leak, token_account
 from fillproof.ledger import Ledger
 from fillproof.pqseal import keygen, open_sealed, public_part, seal
 
+ROOT = Path(__file__).resolve().parents[1]
 OWNER = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"
 BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
 
@@ -62,18 +66,44 @@ def test_pq_seal_roundtrip_and_tamper():
         open_sealed(env, keygen())
 
 
+def _signed(to, lamports, who, blockhash=None):
+    msg = Message.new_with_blockhash([transfer(TransferParams(from_pubkey=who.pubkey(), to_pubkey=to, lamports=lamports))], who.pubkey(), blockhash or Hash.default())
+    return base64.b64encode(bytes(VersionedTransaction(msg, [who]))).decode()
+
+
 def test_two_phase_intents_and_velocity():
-    t = [1000.0]
+    t = [1000.0]; who, shop, thief = Keypair(), Keypair().pubkey(), Keypair().pubkey()
     L = Ledger(max_usd_per_hour=500, clock=lambda: t[0])
-    a = L.reserve("PAYEE", "SOL", 1.0, 150.0, ttl_s=60)
+    a = L.reserve(str(shop), "SOL", 1.0, 150.0, ttl_s=60)
     assert a["state"] == "RESERVED"
-    assert L.confirm(a["id"], "S1")["state"] == "CONFIRMED"
+    for fake in ("S1", _signed(thief, 10**9, who), _signed(shop, 2 * 10**9, who), _tx([transfer(TransferParams(from_pubkey=who.pubkey(), to_pubkey=shop, lamports=10**9))], who.pubkey())):
+        with pytest.raises(PermissionError):      # строка, чужой получатель, лишняя сумма, без подписи
+            L.confirm(a["id"], fake)
+    good = _signed(shop, 10**9, who)
+    assert L.confirm(a["id"], good)["state"] == "CONFIRMED"
     with pytest.raises(PermissionError):
-        L.confirm(a["id"], "S2")
-    b = L.reserve("PAYEE", "SOL", 1.0, 150.0, ttl_s=60); t[0] += 120
+        L.confirm(a["id"], good)
+    b = L.reserve(str(shop), "SOL", 1.0, 150.0, ttl_s=60)
+    with pytest.raises(PermissionError):          # та же транзакция второе намерение не закрывает
+        L.confirm(b["id"], good)
+    t[0] += 120
     assert L.expire() == 1 and L.get(b["id"])["state"] == "EXPIRED"
     with pytest.raises(PermissionError):
-        L.reserve("PAYEE", "SOL", 3.0, 450.0)
+        L.reserve(str(shop), "SOL", 3.0, 450.0)
+    for amount, usd in ((1.0, -400.0), (float("nan"), 1.0), (1.0, float("inf")), (0, 1)):
+        with pytest.raises(ValueError):           # отрицательная сумма освобождала бы лимит
+            L.reserve(str(shop), "SOL", amount, usd)
+
+
+def test_velocity_limit_holds_across_processes(tmp_path):
+    """Восемь процессов разом занимают по $100 при пределе $300: пройти должны ровно трое."""
+    code = ("import sys;from fillproof.ledger import Ledger\n"
+            "try: Ledger(sys.argv[1], max_usd_per_hour=300).reserve('P','SOL',1,100); print('ok')\n"
+            "except PermissionError: print('limit')")
+    db = str(tmp_path / "i.db"); Ledger(db)
+    run = [subprocess.Popen([sys.executable, "-c", code, db], stdout=subprocess.PIPE, text=True, cwd=ROOT) for _ in range(8)]
+    said = [p.communicate(timeout=60)[0].strip() for p in run]
+    assert said.count("ok") == 3 and said.count("limit") == 5
 
 
 def _tx(ixs, payer):
@@ -153,3 +183,55 @@ def test_guard_durable_nonce_and_lookup_free_canonical():
     assert r["verdict"] == "HOLD" and any("durable nonce" in x for x in r["reasons"])
     ok = inspect(_tx([transfer(TransferParams(from_pubkey=payer, to_pubkey=auth, lamports=1))], payer))
     assert ok["verdict"] == "ALLOW" and ok["lookup_tables"] == 0 and ok["size_bytes"] <= 1232
+
+
+def test_guard_does_not_allow_what_it_cannot_read():
+    payer, shop, mint, src = (Keypair().pubkey() for _ in range(4))
+    pay = transfer(TransferParams(from_pubkey=payer, to_pubkey=shop, lamports=10**9))
+    sol = {"state": "RESERVED", "payee": str(shop), "mint": "SOL", "amount": 1.0}
+    unknown = Instruction(Keypair().pubkey(), b"\x01\x02", [AccountMeta(payer, True, True)])
+    assert inspect(_tx([pay, unknown], payer), sol)["verdict"] == "BLOCK"
+    assert inspect(_tx([unknown], payer))["verdict"] == "HOLD"
+    assert inspect(_tx([pay, unknown], payer), sol, {"allow_programs": [str(unknown.program_id)]})["verdict"] == "ALLOW"
+    for op in (0, 3, 5, 6, 7, 8, 99):      # команды System, которых охрана не знает или которые увозят SOL
+        ix = Instruction(Pubkey.from_string("11111111111111111111111111111111"), op.to_bytes(4, "little") + (10**9).to_bytes(8, "little"), [AccountMeta(payer, True, True), AccountMeta(src, False, True)])
+        assert inspect(_tx([pay, ix], payer), sol)["verdict"] == "BLOCK", op
+    for data in (b"", bytes([20]), bytes([26, 0]), bytes([200])):
+        assert inspect(_tx([pay, Instruction(Pubkey.from_string(TOKEN), data, [AccountMeta(src, False, True)])], payer), sol)["verdict"] == "BLOCK", data
+    # обрезанные команды — отказ, а не падение
+    assert inspect(_tx([Instruction(Pubkey.from_string(TOKEN), bytes([3]) + (1).to_bytes(8, "little"), [])], payer), sol)["verdict"] == "BLOCK"
+    assert inspect("это не base64")["verdict"] == "BLOCK"
+
+
+def test_guard_token_payment_needs_mint_and_the_sellers_account():
+    payer, shop, mint, src, stranger = (Keypair().pubkey() for _ in range(5))
+    ata = Pubkey.from_string(token_account(str(shop), str(mint), TOKEN))
+    want = {"state": "RESERVED", "payee": str(shop), "mint": str(mint), "amount": 5.0}
+    def checked(to):
+        return Instruction(Pubkey.from_string(TOKEN), bytes([12]) + (5_000_000).to_bytes(8, "little") + bytes([6]),
+                           [AccountMeta(src, False, True), AccountMeta(mint, False, False), AccountMeta(to, False, True), AccountMeta(payer, True, False)])
+    create = Instruction(Pubkey.from_string(ATA), bytes([1]), [AccountMeta(payer, True, True), AccountMeta(ata, False, True)])
+    assert inspect(_tx([create, checked(ata)], payer), want)["verdict"] == "ALLOW"
+    assert any("payee swap" in r for r in inspect(_tx([checked(stranger)], payer), want)["reasons"])
+    plain = Instruction(Pubkey.from_string(TOKEN), bytes([3]) + (5).to_bytes(8, "little"), [AccountMeta(src, False, True), AccountMeta(ata, False, True), AccountMeta(payer, True, False)])
+    assert any("does not name the token" in r for r in inspect(_tx([plain], payer), want)["reasons"])
+
+
+def test_guard_rejects_broken_or_expired_intent():
+    payer, shop = Keypair().pubkey(), Keypair().pubkey()
+    tx = _tx([transfer(TransferParams(from_pubkey=payer, to_pubkey=shop, lamports=10**9))], payer)
+    sol = {"state": "RESERVED", "payee": str(shop), "mint": "SOL", "amount": 1.0}
+    assert inspect(tx, sol)["verdict"] == "ALLOW"
+    for bad in ({"amount": float("nan")}, {"amount": None}, {"amount": -1}, {"amount": "1e999"}, {"expires": 1.0}):
+        assert inspect(tx, {**sol, **bad})["verdict"] == "BLOCK", bad
+
+
+def test_cli_reserve_guard_confirm(tmp_path, capsys):
+    from fillproof.cli import main
+    who, shop, db = Keypair(), Keypair().pubkey(), str(tmp_path / "book.db")
+    assert main(["reserve", str(shop), "SOL", "1", "150", "--ledger", db]) == 0
+    iid = json.loads(capsys.readouterr().out)["id"]; tx = _signed(shop, 10**9, who)
+    assert main(["guard", tx, "--ledger", db, "--intent-id", iid]) == 0
+    assert main(["guard", _signed(who.pubkey(), 10**9, who), "--ledger", db, "--intent-id", iid]) == 2
+    assert main(["confirm", iid, tx, "--ledger", db]) == 0 and main(["confirm", iid, tx, "--ledger", db]) == 2
+    assert main(["guard", tx, "--ledger", db, "--intent-id", iid]) == 2 and main(["guard", tx, "--ledger", db, "--intent-id", "no-such"]) == 2

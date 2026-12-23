@@ -26,22 +26,29 @@ try:
 except Exception:  # старый OpenSSL — без постквантовой части
     _mldsa = None
 
+# Отпечаток опубликованных ключей (keys/PUBLIC_KEYS.json): sha256(открытый Ed25519 ‖ открытый ML-DSA-87).
+# Он лежит в коде, а не берётся из квитанции: ключ внутри квитанции может вписать туда кто угодно.
+PUBLISHED_SIGNERS = {"9306749da886d9235fad2df094aff186f4b537afec9148aab3ac7d768a985bce": "FillProof published key"}
 KEY_FILE = Path(os.environ.get("FILLPROOF_CACHE", Path.home() / ".fillproof")) / "signing_seed"
 
 
 def _seed() -> bytes:
     env = os.environ.get("FILLPROOF_SIGNING_SEED_HEX", "").strip()   # на сервере без диска (Vercel) ключ приходит из окружения
     if env:
-        return bytes.fromhex(env)[:32]
+        seed = bytes.fromhex(env)
+        if len(seed) < 32:   # короткий секрет молча давал бы слабый ключ
+            raise ValueError("FILLPROOF_SIGNING_SEED_HEX must hold at least 32 bytes")
+        return seed[:32]
     KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
     if KEY_FILE.exists():
         return KEY_FILE.read_bytes()[:32]
     s = secrets.token_bytes(32)
-    KEY_FILE.write_bytes(s)
-    try:
-        os.chmod(KEY_FILE, 0o600)
-    except OSError:
-        pass
+    try:   # права 0600 — в момент создания, а не следом: иначе файл мгновение читают все
+        fd = os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:   # второй процесс успел раньше — берём его ключ
+        return KEY_FILE.read_bytes()[:32]
+    with os.fdopen(fd, "wb") as f:
+        f.write(s)
     return s
 
 
@@ -79,19 +86,62 @@ def sign(body: dict[str, Any]) -> dict[str, str]:
     return r
 
 
-def verify(body: dict[str, Any]) -> bool:
-    """Квитанция верна, только если совпал sha256 и сошлись все подписи, которые в ней заявлены."""
-    r = body.get("receipt") or {}
+def fingerprint(receipt: dict[str, Any]) -> str:
+    """Отпечаток обеих открытых частей; без постквантовой части отпечаток не совпадёт ни с одним доверенным."""
+    try:
+        return hashlib.sha256(bytes.fromhex(receipt["ed25519_public"]) + base64.b64decode(receipt.get("pq_public_b64") or "")).hexdigest()
+    except (KeyError, TypeError, ValueError):
+        return ""
+
+
+def _own_fingerprint() -> str:
+    """Отпечаток ключа этого компьютера. Проверка чужой квитанции сама ключ не заводит."""
+    if not os.environ.get("FILLPROOF_SIGNING_SEED_HEX", "").strip() and not KEY_FILE.exists():
+        return ""
+    ed, dsa, _alg = _keys()
+    return hashlib.sha256(_raw(ed.public_key()) + (_raw(dsa.public_key()) if dsa else b"")).hexdigest()
+
+
+def check(body: dict[str, Any], trusted: tuple[str, ...] | list[str] = ()) -> dict[str, Any]:
+    """Три разных ответа, а не один: цела ли квитанция, обе ли подписи на месте, чей это ключ.
+
+    Раньше проверялись только подписи ключами из самой квитанции: подписать подделку своим ключом мог любой,
+    а убрав постквантовую часть, получить «верно» по одной классической подписи."""
+    r = body.get("receipt") if isinstance(body, dict) else None
+    out: dict[str, Any] = {"valid": False, "integrity": False, "profile": "none", "signer": "unknown", "fingerprint": "", "reason": "no receipt"}
+    if not isinstance(r, dict):
+        return out
     data = canonical(body)
     if hashlib.sha256(data).hexdigest() != r.get("sha256"):
-        return False
+        return {**out, "reason": "the content was changed after signing"}
     try:
         ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(r["ed25519_public"])).verify(bytes.fromhex(r["ed25519_signature"]), data)
-        if r.get("pq_alg"):
+        out["profile"] = "ed25519 only"
+        if r.get("pq_alg") or r.get("pq_signature_b64") or r.get("pq_public_b64"):
             if _mldsa is None:
-                return False  # квитанция заявляет постквантовую подпись, а проверить её нечем — не принимаем
+                return {**out, "reason": "ML-DSA is not available here, the post-quantum signature cannot be checked"}
             cls = {"ML-DSA-87": "MLDSA87PublicKey", "ML-DSA-65": "MLDSA65PublicKey"}[r["pq_alg"]]
             getattr(_mldsa, cls).from_public_bytes(base64.b64decode(r["pq_public_b64"])).verify(base64.b64decode(r["pq_signature_b64"]), data)
-        return True
+            out["profile"] = "ed25519+" + r["pq_alg"]
     except Exception:
-        return False
+        return {**out, "reason": "a signature does not match"}
+    fp = fingerprint(r)
+    out.update(integrity=True, fingerprint=fp)
+    if fp in PUBLISHED_SIGNERS:
+        out["signer"] = PUBLISHED_SIGNERS[fp]
+    elif fp in {str(t).strip().lower() for t in trusted}:
+        out["signer"] = "key you named as trusted"
+    elif fp and fp == _own_fingerprint():
+        out["signer"] = "this computer"
+    if out["profile"] == "ed25519 only":
+        out["reason"] = "only the classical signature is present: both are required"
+    elif out["signer"] == "unknown":
+        out["reason"] = "the signatures are correct, but the key is not ours and not one you trust"
+    else:
+        out.update(valid=True, reason="content, both signatures and the signer check out")
+    return out
+
+
+def verify(body: dict[str, Any], trusted: tuple[str, ...] | list[str] = ()) -> bool:
+    """Верна целиком: содержимое цело, обе подписи сошлись, ключ доверенный. Подробности — в check()."""
+    return bool(check(body, trusted)["valid"])
