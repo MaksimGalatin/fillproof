@@ -3,8 +3,8 @@
 // ML-DSA-87 (FIPS 204) — открытой библиотекой @noble/post-quantum. Наш сервер в проверке не участвует:
 // браузер скачивает подписанные байты и подпись и проверяет их сам. Общий файл трёх проектов CODE Eternal.
 (function () {
-  const NOBLE = ["https://esm.sh/@noble/post-quantum@0.8.0/ml-dsa.js",
-                 "https://cdn.jsdelivr.net/npm/@noble/post-quantum@0.8.0/ml-dsa.js/+esm"];
+  // Библиотека лежит рядом с этим файлом, а не на чужом CDN: подменённый CDN мог бы сам ответить «подпись верна».
+  const NOBLE = new URL("noble-ml-dsa-0.8.0.js", (document.currentScript && document.currentScript.src) || document.baseURI).href;
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const hex = (h) => Uint8Array.from(h.match(/../g).map((x) => parseInt(x, 16)));
   const toHex = (u) => Array.from(u).map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -12,8 +12,7 @@
   let noble = null;
   async function loadNoble() {
     if (noble) return noble;
-    for (const u of NOBLE) { try { noble = await import(u); return noble; } catch (e) { /* следующий адрес */ } }
-    throw new Error("could not load @noble/post-quantum");
+    try { noble = await import(NOBLE); return noble; } catch (e) { throw new Error("could not load @noble/post-quantum"); }
   }
   async function check(data, sig, flip) {
     const steps = [];
