@@ -7,7 +7,7 @@ name = "fillproof"
 version = "1.0.0"
 description = "Execution quality and pre-sign guard for Solana trades: every fill against the CoinGecko/GeckoTerminal market price of the same minute, post-quantum signed and encrypted reports."
 readme = "README.md"
-license = {text = "MIT"}
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 requires-python = ">=3.11"
 dependencies = ["solders>=0.21", "cryptography>=46"]
 

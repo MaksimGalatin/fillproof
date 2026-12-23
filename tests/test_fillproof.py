@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """FillProof без сети: сделки, отчёт, подпись, постквантовое шифрование, намерения, побайтовая охрана."""
 import base64
 import json

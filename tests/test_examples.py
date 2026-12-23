@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Примеры на странице — не придуманные: сохранённые ответы совпадают с тем, что сейчас отвечает guard."""
 import json
 import re

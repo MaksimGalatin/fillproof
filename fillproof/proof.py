@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Квитанция отчёта FillProof: sha256 канонического JSON + ГИБРИДНАЯ подпись Ed25519 и ML-DSA-87 (FIPS 204).
 
 Зачем две подписи. Ed25519 — проверенный стандарт сегодня; ML-DSA-87 — постквантовая подпись NIST (FIPS 204),

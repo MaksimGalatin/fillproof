@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Сеть: Solana RPC и GeckoTerminal (onchain-данные CoinGecko) с терпеливым повтором при 429 и кешем."""
 from __future__ import annotations
 

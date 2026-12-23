@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Сеть FillProof: ссылка не доходит до внутренних адресов ни одним видом записи и ни вторым ответом DNS."""
 import ipaddress
 import socket

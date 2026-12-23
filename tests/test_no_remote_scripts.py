@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Pages never run scripts from a third-party CDN: a replaced CDN file could answer "signature valid" for a forgery."""
 import hashlib
 import re

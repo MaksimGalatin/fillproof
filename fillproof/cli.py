@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """fillproof — командная строка.
     fillproof audit <wallet> [--limit 20] [--seal recipient_public.json]   отчёт о качестве исполнения (подписан; можно зашифровать)
     fillproof guard <tx_base64> [--intent intent.json | --ledger f.db --intent-id ID]   охрана перед подписью

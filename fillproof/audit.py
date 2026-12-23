@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Отчёт о качестве исполнения: для каждой сделки — сколько долларов ушло, сколько пришло по цене рынка той же минуты,
 и скрытая потеря (проскальзывание + комиссии площадки + влияние на цену). Итог подписывается ML-DSA-87 + Ed25519."""
 from __future__ import annotations

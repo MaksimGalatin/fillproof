@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/MaksimGalatin/fillproof/actions/workflows/tests.yml/badge.svg)](https://github.com/MaksimGalatin/fillproof/actions/workflows/tests.yml)
 
-**Live page:** https://maksimgalatin.github.io/fillproof/ · **Track:** Trading & Financial Markets (CoinGecko × Superteam "Long Tail") · **License:** MIT
+**Live page:** https://maksimgalatin.github.io/fillproof/ · **Track:** Trading & Financial Markets (CoinGecko × Superteam "Long Tail") · **License:** PolyForm Noncommercial 1.0.0
 
 FillProof answers two questions a trader and a treasury ask every day:
 
@@ -78,9 +78,9 @@ Data provided by [CoinGecko](https://www.coingecko.com) · On-chain data provide
 
 ## License
 
-MIT. Data provided by CoinGecko.
+FillProof is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Personal use, research, teaching and testing are free. Commercial use needs a paid licence: contact@codeofdigitaleternity.com. Versions published before 23 December 2026 keep the MIT License. Data provided by CoinGecko.
 
-> ⭐ **If `fillproof` helps your engineering or agent workflow, please [star this repository on GitHub](https://github.com/MaksimGalatin/fillproof)** — stars help developers and researchers find open-source CODE Eternal tools.
+> ⭐ **If `fillproof` helps your engineering or agent workflow, please [star this repository on GitHub](https://github.com/MaksimGalatin/fillproof)** — stars help developers and researchers find CODE Eternal tools.
 
 ## Author & Official Ecosystem Links
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Двухфазные намерения платежа и лимит скорости расхода (SQLite).
 
 RESERVED  — агент заявил платёж: кому, сколько, какого токена, до какого времени;

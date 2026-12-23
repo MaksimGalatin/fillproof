@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Проверка подписи прямо в браузере читателя: SHA-256 и Ed25519 — встроенной криптографией браузера (WebCrypto),
 // ML-DSA-87 (FIPS 204) — открытой библиотекой @noble/post-quantum. Наш сервер в проверке не участвует:
 // браузер скачивает подписанные байты и подпись и проверяет их сам. Общий файл трёх проектов CODE Eternal.

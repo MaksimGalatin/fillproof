@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Постквантовое шифрование отчётов: гибрид X25519 + ML-KEM-1024 (FIPS 203) → HKDF-SHA256 → AES-256-GCM.
 
 Зачем. Отчёт о сделках раскрывает стратегию трейдера. Зашифрованный сегодня классикой, он может быть записан

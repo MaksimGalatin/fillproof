@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Подпись: цела ли квитанция, обе ли подписи на месте и чей это ключ — три разных ответа."""
 import base64
 import hashlib

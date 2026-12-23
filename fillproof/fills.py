@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Сделки кошелька из Solana: что ушло и что пришло в одной транзакции (по изменению балансов владельца)."""
 from __future__ import annotations
 

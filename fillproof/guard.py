@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Охрана перед подписью: побайтовый разбор транзакции Solana и сверка с намерением.
 
 Проверки (каждая даёт причину словами):

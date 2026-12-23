@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Примеры для страницы: настоящие транзакции с одноразовыми адресами и настоящий ответ guard.inspect на каждую.
     python -m fillproof.examples      пересобирает data/guard_examples.json"""
 from __future__ import annotations
