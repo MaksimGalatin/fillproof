@@ -1,5 +1,7 @@
 # FillProof — what your Solana trades really cost
 
+> **Commercial use is paid.** This project is free only for personal, non-commercial use. Any business use needs a paid written licence from CODE Eternal LLC, for example checking trades for clients, a fund or a trading desk. Write to contact@codeofdigitaleternity.com with your company name and what you want to use it for. [Licence text](LICENSE)
+
 [![tests](https://github.com/MaksimGalatin/fillproof/actions/workflows/tests.yml/badge.svg)](https://github.com/MaksimGalatin/fillproof/actions/workflows/tests.yml)
 
 **Live page:** https://maksimgalatin.github.io/fillproof/ · **Track:** Trading & Financial Markets (CoinGecko × Superteam "Long Tail") · **License:** PolyForm Noncommercial 1.0.0
