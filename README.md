@@ -1,6 +1,6 @@
 # FillProof — what your Solana trades really cost
 
-> **Commercial use is paid.** This project is free only for personal, non-commercial use. Any business use needs a paid written licence from CODE Eternal LLC, for example checking trades for clients, a fund or a trading desk. Write to contact@codeofdigitaleternity.com with your company name and what you want to use it for. [Licence text](LICENSE)
+> **Commercial use is paid.** This project is free only for personal, non-commercial use. Any business use needs a paid written licence from CODE Eternal LLC, for example checking trades for clients, a fund or a trading desk. **Price: US$100 per month for one company.** Write to contact@codeofdigitaleternity.com with your company name and what you want to use it for. [Licence text](LICENSE)
 
 [![tests](https://github.com/MaksimGalatin/fillproof/actions/workflows/tests.yml/badge.svg)](https://github.com/MaksimGalatin/fillproof/actions/workflows/tests.yml)
 
