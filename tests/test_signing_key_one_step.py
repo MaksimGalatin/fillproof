@@ -31,3 +31,13 @@ def test_the_first_key_stays_and_an_empty_file_is_refused(tmp_path):
     p.write_bytes(b"")
     with pytest.raises(ValueError):
         proof._read_key(p)
+
+
+def test_private_key_file_of_keygen_is_closed_to_others(tmp_path):
+    from fillproof import pqseal
+    p = tmp_path / "keys.json"
+    p.write_text("old and longer content")
+    pqseal._write_private(p, "{}")
+    assert p.read_text() == "{}"
+    if os.name == "posix":
+        assert stat.S_IMODE(p.stat().st_mode) == 0o600

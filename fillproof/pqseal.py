@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+from pathlib import Path
 from typing import Any
 
 from cryptography.hazmat.primitives import hashes, serialization
@@ -20,6 +21,15 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 VERSION = "x25519+ML-KEM-1024/HKDF-SHA256/AES-256-GCM v1"
 b64, unb64 = (lambda b: base64.b64encode(b).decode()), base64.b64decode
 RAW = dict(encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw)
+
+
+def _write_private(path: Path, text: str) -> None:
+    """Private keys are readable by their owner only, from the moment the file appears."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        if os.name == "posix":      # an older file may have wider rights
+            os.fchmod(f.fileno(), 0o600)
+        f.write(text)
 
 
 def keygen() -> dict[str, str]:
@@ -88,7 +98,7 @@ def main(argv=None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
     sys.stdout.reconfigure(encoding="utf-8")
     if a[:1] == ["keygen"] and len(a) == 2:
-        k = keygen(); Path(a[1]).write_text(json.dumps(k, indent=1), encoding="utf-8")
+        k = keygen(); _write_private(Path(a[1]), json.dumps(k, indent=1))
         pub = Path(a[1]).with_suffix(".public.json"); pub.write_text(json.dumps(public_part(k), indent=1), encoding="utf-8")
         print(f"private: {a[1]} (keep it secret) · public: {pub}")
         return 0

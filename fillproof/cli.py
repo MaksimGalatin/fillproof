@@ -63,8 +63,8 @@ def main(argv=None) -> int:
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return 0
     if x.cmd == "keygen":
-        from .pqseal import keygen, public_part
-        keys = keygen(); Path(x.out).write_text(json.dumps(keys, indent=1), encoding="utf-8")
+        from .pqseal import _write_private, keygen, public_part
+        keys = keygen(); _write_private(Path(x.out), json.dumps(keys, indent=1))
         pub = Path(x.out).with_suffix(".public.json"); pub.write_text(json.dumps(public_part(keys), indent=1), encoding="utf-8")
         print(f"private keys: {x.out} (keep secret) · public keys: {pub}")
         return 0
