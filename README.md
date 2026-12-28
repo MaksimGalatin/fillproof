@@ -61,7 +61,7 @@ fillproof audit <your wallet> --seal me.public.json   # a report only you can op
 fillproof open sealed.json me.json
 fillproof guard <base64 tx> --intent intent.json      # ALLOW / HOLD / BLOCK with reasons
 fillproof verify data/study.json                      # Ed25519 + ML-DSA-87 must both verify
-python -m pytest -q                                   # 28 offline tests
+python -m pytest -q                                   # 30 offline tests
 ```
 
 `.env.example` lists the two optional settings (an RPC URL and a signing seed). No API key is needed.

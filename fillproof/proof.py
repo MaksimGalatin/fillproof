@@ -32,6 +32,38 @@ PUBLISHED_SIGNERS = {"9306749da886d9235fad2df094aff186f4b537afec9148aab3ac7d768a
 KEY_FILE = Path(os.environ.get("FILLPROOF_CACHE", Path.home() / ".fillproof")) / "signing_seed"
 
 
+def _save_new_key(path: Path, data: bytes) -> bytes:
+    """Write a new key in one step and return the key that is now on disk.
+
+    The file appears at its final name only when it is complete, so a second start never reads an empty key.
+    If two programs start together, the first file stays and both use it.
+    """
+    beside = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+    fd = os.open(beside, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        try:
+            os.link(beside, path)
+        except FileExistsError:
+            pass
+        except OSError:              # this disk has no hard links
+            if not path.exists():
+                os.replace(beside, path)
+    finally:
+        beside.unlink(missing_ok=True)
+    return path.read_bytes()
+
+
+def _read_key(path: Path) -> bytes:
+    raw = path.read_bytes()
+    if len(raw) < 32:   # an empty or cut file would give everyone the same weak key
+        raise ValueError(f"{path} is damaged: a signing key needs 32 bytes. Move this file away and start again.")
+    return raw[:32]
+
+
 def _seed() -> bytes:
     env = os.environ.get("FILLPROOF_SIGNING_SEED_HEX", "").strip()   # на сервере без диска (Vercel) ключ приходит из окружения
     if env:
@@ -41,15 +73,8 @@ def _seed() -> bytes:
         return seed[:32]
     KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
     if KEY_FILE.exists():
-        return KEY_FILE.read_bytes()[:32]
-    s = secrets.token_bytes(32)
-    try:   # права 0600 — в момент создания, а не следом: иначе файл мгновение читают все
-        fd = os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError:   # второй процесс успел раньше — берём его ключ
-        return KEY_FILE.read_bytes()[:32]
-    with os.fdopen(fd, "wb") as f:
-        f.write(s)
-    return s
+        return _read_key(KEY_FILE)
+    return _save_new_key(KEY_FILE, secrets.token_bytes(32))[:32]
 
 
 def _keys():
